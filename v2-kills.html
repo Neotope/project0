@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f19">
+  <title>火力防线 · 武器击杀显示</title>
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #0b0f19; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <iframe id="game" src="./v2.html" title="火力防线：军火大亨无限模式"></iframe>
+  <script>
+    const gameFrame = document.getElementById('game');
+
+    gameFrame.addEventListener('load', () => {
+      const gameDocument = gameFrame.contentDocument;
+      const overlay = gameDocument.createElement('script');
+      overlay.textContent = `(() => {
+        function drawTurretKillCounts() {
+          if (typeof turrets !== 'undefined' && typeof ctx !== 'undefined' && typeof canvas !== 'undefined') {
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = 'bold 12px "Noto Sans SC", sans-serif';
+            turrets.forEach((turret) => {
+              const label = '击杀 ' + turret.kills;
+              const labelY = turret.y - 27;
+              const labelWidth = ctx.measureText(label).width + 12;
+              ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+              ctx.fillRect(turret.x - labelWidth / 2, labelY - 9, labelWidth, 18);
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(turret.x - labelWidth / 2, labelY - 9, labelWidth, 18);
+              ctx.fillStyle = '#fbbf24';
+              ctx.fillText(label, turret.x, labelY);
+            });
+            ctx.restore();
+          }
+          requestAnimationFrame(drawTurretKillCounts);
+        }
+        requestAnimationFrame(drawTurretKillCounts);
+      })();`;
+      gameDocument.body.appendChild(overlay);
+    });
+  </script>
+</body>
+</html>
